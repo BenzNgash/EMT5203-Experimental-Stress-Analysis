@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMT 5203 | Stress & Strain Rosette Lab</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f33;--panel2:#182840;--line:#2a3c56;--ink:#edf4ff;--muted:#9fb1c9;--cyan:#55d6d0;--orange:#ffb86b;--pink:#ff7f9d;--green:#8ce0a3}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#09111e,#101c30 55%,#0a1424);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Arial}
+header{padding:28px max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);background:#0b1424dd}
+.kicker{color:var(--cyan);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:12px}
+h1{margin:5px 0;font-size:clamp(25px,4vw,38px)}header p{margin:4px 0;color:var(--muted)}
+main{max-width:1180px;margin:24px auto;padding:0 18px 50px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button,.action{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:650}.tabs button.active,.action.primary{background:var(--cyan);color:#071521;border-color:var(--cyan)}
+.panel{background:linear-gradient(160deg,#142239,#101b2d);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 12px 30px #0002}
+h2{margin:0 0 12px;font-size:21px}h3{margin:0 0 10px;font-size:16px;color:#d7e7fb}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#0a1526;color:var(--ink);font:inherit}
+small,.muted{color:var(--muted)}.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.metric{background:#0a1729;border:1px solid var(--line);padding:13px;border-radius:11px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:20px;color:var(--cyan);font-variant-numeric:tabular-nums}
+.visuals{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+svg{width:100%;height:auto;background:#091525;border:1px solid var(--line);border-radius:12px}
+.note{border-left:3px solid var(--orange);padding:9px 12px;background:#ffb86b12;color:#dce8f7;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--cyan)}
+footer{text-align:center;color:var(--muted);padding:18px;font-size:12px}
+.hidden{display:none!important}
+</style></head><body>
+<header><div class="kicker">Dedan Kimathi University of Technology · BSc Mechatronic Engineering</div><h1>Experimental Stress Analysis Lab</h1><p>EMT 5203 · Interactive 2D stress transformation and strain rosette analysis</p></header>
+<main>
+<div class="tabs"><button class="active" data-tab="stress">2D Stress Analysis</button><button data-tab="rosette">Strain Rosettes</button><button data-tab="validation">Validation cases</button><button data-tab="theory">Equations & conventions</button></div>
+<section id="stress">
+<div class="panel"><h2>Plane stress state</h2><p class="muted">Enter stresses and the anticlockwise angle of the x′ axis from x. Positive normal stress is tensile. Positive τxy acts on the +x face in +y direction.</p>
+<div class="grid">
+<div><label>σx (MPa)</label><input id="sx" type="number" value="80" step="any"></div><div><label>σy (MPa)</label><input id="sy" type="number" value="20" step="any"></div><div><label>τxy (MPa)</label><input id="txy" type="number" value="30" step="any"></div><div><label>Selected plane angle θ (degrees)</label><input id="angle" type="number" value="30" step="any"></div>
+</div></div>
+<div class="panel"><h2>Calculated stresses</h2><div class="results" id="stressResults"></div></div>
+<div class="visuals"><div class="panel"><h3>Mohr’s circle</h3><svg id="mohr" viewBox="0 0 520 350" role="img" aria-label="Mohr circle plot"></svg><small>Horizontal axis: normal stress σ (MPa). Vertical axis: shear stress τ (MPa). Plot uses τ positive upward.</small></div>
+<div class="panel"><h3>Rotated stress element</h3><svg id="element" viewBox="0 0 520 350" role="img" aria-label="Rotated stress element"></svg><small>Element axes are rotated by θ. Face arrows are schematic; numerical components are shown above.</small></div></div>
+</section>
+<section id="rosette" class="hidden">
+<div class="panel"><h2>Strain rosette configuration</h2><div class="grid">
+<div><label>Rosette type</label><select id="rtype"><option value="rect">Rectangular (0°, 45°, 90°)</option><option value="delta">Delta (0°, 60°, 120°)</option></select></div>
+<div><label>εA at 0° (με)</label><input id="ea" type="number" value="400" step="any"></div>
+<div><label>εB (με)</label><input id="eb" type="number" value="375" step="any"></div>
+<div><label>εC (με)</label><input id="ec" type="number" value="200" step="any"></div>
+<div><label>Young’s modulus E (GPa)</label><input id="young" type="number" value="200" min="0.000001" step="any"></div>
+<div><label>Poisson’s ratio ν</label><input id="nu" type="number" value="0.25" min="-0.99" max="0.4999" step="any"></div>
+</div><div class="note">Strain inputs are microstrain (με). E is converted from GPa to MPa before calculating stresses.</div></div>
+<div class="panel"><h2>Rosette results</h2><div class="results" id="rosetteResults"></div></div>
+<div class="panel"><h3>Recovered in-plane strain components</h3><div id="strainComponents"></div></div>
+</section>
+<section id="validation" class="hidden">
+<div class="panel"><h2>Built-in validation scenarios</h2><p class="muted">These cases are reproducible checks against independent hand calculations. Select a case to load its inputs into the relevant calculator.</p>
+<table><thead><tr><th>Case</th><th>Inputs</th><th>Hand-calculated expected results</th><th></th></tr></thead><tbody id="caseRows"></tbody></table>
+</div></section>
+<section id="theory" class="hidden">
+<div class="panel"><h2>Equations used</h2>
+<h3>Plane stress transformation</h3>
+<p>σx′ = (σx+σy)/2 + (σx−σy)/2 cos 2θ + τxy sin 2θ</p>
+<p>σy′ = (σx+σy)/2 − (σx−σy)/2 cos 2θ − τxy sin 2θ</p>
+<p>τx′y′ = −(σx−σy)/2 sin 2θ + τxy cos 2θ</p>
+<p>σ1,2 = (σx+σy)/2 ± √[((σx−σy)/2)² + τxy²]</p>
+<p>θp = ½ atan2(2τxy, σx−σy). This orientation gives σ1; the other principal plane is θp+90°.</p>
+<p>τmax,in-plane = √[((σx−σy)/2)² + τxy²], and σ on those planes = (σx+σy)/2.</p>
+<h3>Strain transformation and principal strains</h3>
+<p>εθ = (εx+εy)/2 + (εx−εy)/2 cos 2θ + γxy/2 sin 2θ</p>
+<p>ε1,2 = (εx+εy)/2 ± √[((εx−εy)/2)² + (γxy/2)²]</p>
+<p>θp,ε = ½ atan2(γxy, εx−εy), measured anticlockwise from x.</p>
+<h3>Rosette recovery</h3>
+<p><b>Rectangular:</b> εx=εA; εy=εC; γxy=2εB−εA−εC.</p>
+<p><b>Delta:</b> εx=εA; εy=[2(εB+εC)−εA]/3; γxy=2(εB−εC)/√3.</p>
+<h3>Isotropic linear elasticity, plane stress</h3>
+<p>σx=E/(1−ν²)(εx+νεy); σy=E/(1−ν²)(εy+νεx); τxy=Eγxy/[2(1+ν)].</p>
+<p>Principal stresses may also be computed from principal strains: σ1=E(ε1+νε2)/(1−ν²), σ2=E(ε2+νε1)/(1−ν²).</p>
+<div class="note">Assumptions: small strain; homogeneous, isotropic, linear-elastic material; gauges lie on a free surface; plane-stress condition; rosette gauge A defines the x direction and all other gauge angles are anticlockwise. The app reports in-plane principal stresses and in-plane maximum shear. Absolute 3D maximum shear would additionally require σ3=0 and comparison of all three principal stresses.</div>
+</div></section>
+<footer>EMT 5203 · Educational calculation tool · Verify units and sign conventions against the laboratory setup.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI, fmt=(x,n=3)=>Number.isFinite(x)?x.toFixed(n):"—";
+function metrics(id,arr){$(id).innerHTML=arr.map(([k,v])=>`<div class="metric"><span>${k}</span><strong>${v}</strong></div>`).join("")}
+function stressCalc(sx,sy,t,theta){let m=(sx+sy)/2,a=(sx-sy)/2,R=Math.hypot(a,t),q=rad(2*theta),sp=m+a*Math.cos(q)+t*Math.sin(q),tp=-a*Math.sin(q)+t*Math.cos(q),p=0.5*Math.atan2(2*t,sx-sy);return {m,R,s1:m+R,s2:m-R,tp,sp,theta1:deg(p),theta2:deg(p)+90,thetaS:deg(p)+45};}
+function stressUpdate(){let sx=+$ ("sx").value,sy=+$ ("sy").value,t=+$ ("txy").value,ang=+$ ("angle").value;if(![sx,sy,t,ang].every(Number.isFinite))return;let r=stressCalc(sx,sy,t,ang);metrics("stressResults",[["σ1",fmt(r.s1)+" MPa"],["σ2",fmt(r.s2)+" MPa"],["θ for σ1",fmt(r.theta1)+"°"],["θ for σ2",fmt(r.theta2)+"°"],["In-plane τmax",fmt(r.R)+" MPa"],["θ for +τmax",fmt(r.thetaS)+"°"],["σx′ at θ",fmt(r.sp)+" MPa"],["τx′y′ at θ",fmt(r.tp)+" MPa"],["σy′ at θ",fmt(sx+sy-r.sp)+" MPa"]]);drawMohr(sx,sy,t,ang,r);drawElement(r,ang);}
+function drawMohr(sx,sy,t,ang,r){let svg=$("mohr"),cx=260,cy=174,scale=135/Math.max(r.R,Math.abs(r.m)*.75,1),X=v=>cx+v*scale,Y=v=>cy-v*scale;let pts=[[sx,t],[sy,-t]],p=[r.sp,r.tp];svg.innerHTML=`<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#55d6d0"/></marker></defs><line x1="25" y1="${cy}" x2="495" y2="${cy}" stroke="#8ca2bd"/><line x1="${cx}" y1="20" x2="${cx}" y2="325" stroke="#8ca2bd"/><circle cx="${X(r.m)}" cy="${cy}" r="${r.R*scale}" fill="#55d6d0" fill-opacity=".08" stroke="#55d6d0" stroke-width="2.5"/><line x1="${X(r.m)}" y1="${cy}" x2="${X(sx)}" y2="${Y(t)}" stroke="#ffb86b" stroke-width="2"/><line x1="${X(r.m)}" y1="${cy}" x2="${X(p[0])}" y2="${Y(p[1])}" stroke="#ff7f9d" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X(sx)}" cy="${Y(t)}" r="5" fill="#ffb86b"/><circle cx="${X(sy)}" cy="${Y(-t)}" r="5" fill="#ffb86b"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="#ff7f9d"/><text x="490" y="${cy-9}" fill="#edf4ff" text-anchor="end">σ (MPa)</text><text x="${cx+8}" y="27" fill="#edf4ff">τ (MPa)</text><text x="${X(r.m)}" y="${cy+18}" fill="#9fb1c9" text-anchor="middle">C</text><text x="${X(r.s1)}" y="${cy+19}" fill="#55d6d0" text-anchor="middle">σ1</text><text x="${X(r.s2)}" y="${cy+19}" fill="#55d6d0" text-anchor="middle">σ2</text><text x="${X(sx)+8}" y="${Y(t)-8}" fill="#ffb86b">X(σx,τxy)</text><text x="${X(sy)+8}" y="${Y(-t)+16}" fill="#ffb86b">Y(σy,−τxy)</text><text x="28" y="337" fill="#9fb1c9" font-size="11">Circle angle = 2θ; physical rotation θ corresponds to 2θ on Mohr’s circle.</text>`}
+function drawElement(r,ang){let svg=$("element"),cx=260,cy=170;svg.innerHTML=`<defs><marker id="eArrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6" fill="#55d6d0"/></marker></defs><g transform="translate(${cx} ${cy}) rotate(${-ang})"><rect x="-90" y="-62" width="180" height="124" fill="#55d6d0" fill-opacity=".06" stroke="#55d6d0" stroke-width="2.5"/><line x1="-90" y1="-82" x2="90" y2="-82" stroke="#9fb1c9" stroke-dasharray="4 4"/><line x1="112" y1="-62" x2="112" y2="62" stroke="#9fb1c9" stroke-dasharray="4 4"/><path d="M-90 -40H-125 M90 40H125 M-65 -62V-92 M65 62V92" stroke="#ffb86b" stroke-width="2" marker-end="url(#eArrow)"/><path d="M-90 30H-125 M90 -30H125 M-65 62V92 M65 -62V-92" stroke="#ff7f9d" stroke-width="2" marker-end="url(#eArrow)"/><text x="0" y="-8" text-anchor="middle" fill="#edf4ff">x′–y′ element</text></g><line x1="260" y1="170" x2="430" y2="170" stroke="#9fb1c9" stroke-dasharray="4 4"/><path d="M325 170 A65 65 0 0 0 ${325+65*Math.cos(rad(-ang))} ${170+65*Math.sin(rad(-ang))}" fill="none" stroke="#ffb86b" stroke-width="2"/><text x="330" y="245" fill="#ffb86b">θ = ${fmt(ang,1)}°</text><text x="260" y="325" fill="#9fb1c9" text-anchor="middle">Schematic orientation, rotated x′ axis</text>`}
+function rosetteCalc(type,a,b,c,E,nu){let ex=a,ey,g;if(type==="rect"){ey=c;g=2*b-a-c}else{ey=(2*(b+c)-a)/3;g=2*(b-c)/Math.sqrt(3)}let av=(ex+ey)/2,R=Math.hypot((ex-ey)/2,g/2),e1=av+R,e2=av-R,theta=0.5*deg(Math.atan2(g,ex-ey));let factor=E*1000/(1-nu*nu),sx=factor*(ex+nu*ey)*1e-6,sy=factor*(ey+nu*ex)*1e-6,tau=E*1000/(2*(1+nu))*g*1e-6,s1=factor*(e1+nu*e2)*1e-6,s2=factor*(e2+nu*e1)*1e-6;return {ex,ey,g,e1,e2,theta,sx,sy,tau,s1,s2,emaxShear:R};}
+function rosetteUpdate(){let type=$("rtype").value,a=+$ ("ea").value,b=+$ ("eb").value,c=+$ ("ec").value,E=+$ ("young").value,nu=+$ ("nu").value;if(![a,b,c,E,nu].every(Number.isFinite)||E<=0||nu<=-1||nu>=.5)return;let r=rosetteCalc(type,a,b,c,E,nu);metrics("rosetteResults",[["εx",fmt(r.ex,2)+" με"],["εy",fmt(r.ey,2)+" με"],["γxy",fmt(r.g,2)+" με"],["ε1",fmt(r.e1,2)+" με"],["ε2",fmt(r.e2,2)+" με"],["θ for ε1",fmt(r.theta)+"°"],["σ1",fmt(r.s1)+" MPa"],["σ2",fmt(r.s2)+" MPa"],["σx",fmt(r.sx)+" MPa"],["σy",fmt(r.sy)+" MPa"],["τxy",fmt(r.tau)+" MPa"]]);$("strainComponents").innerHTML=`εx = ${fmt(r.ex,3)} με; εy = ${fmt(r.ey,3)} με; γxy = ${fmt(r.g,3)} με. The principal strain direction is ${fmt(r.theta,3)}° anticlockwise from x.`}
+["sx","sy","txy","angle"].forEach(id=>$(id).addEventListener("input",stressUpdate));["rtype","ea","eb","ec","young","nu"].forEach(id=>$(id).addEventListener("input",rosetteUpdate));
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));["stress","rosette","validation","theory"].forEach(s=>$(s).classList.toggle("hidden",s!==b.dataset.tab));}));
+const cases=[
+{name:"Stress A: biaxial + shear",type:"stress",input:"σx=80, σy=20, τxy=30 MPa; θ=30°",expected:"σ1=92.43 MPa; σ2=7.57 MPa; τmax=42.43 MPa; σx′=90.98 MPa; τx′y′=−10.98 MPa",load:()=>{$("sx").value=80;$ ("sy").value=20;$ ("txy").value=30;$ ("angle").value=30;stressUpdate()}},
+{name:"Stress B: mixed tension/compression",type:"stress",input:"σx=−80, σy=50, τxy=−25 MPa; θ=−30°",expected:"σ1=54.64 MPa; σ2=−84.64 MPa; τmax=69.64 MPa; σx′=−25.85 MPa; τx′y′=−68.79 MPa",load:()=>{$("sx").value=-80;$ ("sy").value=50;$ ("txy").value=-25;$ ("angle").value=-30;stressUpdate()}},
+{name:"Rectangular rosette",type:"rosette",input:"εA=400, εB=375, εC=200 με; E=200 GPa; ν=0.25",expected:"εx=400, εy=200, γxy=150 με; ε1=425, ε2=175 με; σ1=100, σ2=60 MPa",load:()=>{$("rtype").value="rect";$ ("ea").value=400;$ ("eb").value=375;$ ("ec").value=200;$ ("young").value=200;$ ("nu").value=.25;rosetteUpdate()}},
+{name:"Delta rosette",type:"rosette",input:"εA=100, εB=250, εC=−50 με; E=200 GPa; ν=0.30",expected:"εx=100, εy=100, γxy=346.41 με; ε1≈273.21, ε2≈−73.21 με; σ1≈55.22, σ2≈1.92 MPa",load:()=>{$("rtype").value="delta";$ ("ea").value=100;$ ("eb").value=250;$ ("ec").value=-50;$ ("young").value=200;$ ("nu").value=.3;rosetteUpdate()}}
+];
+$("caseRows").innerHTML=cases.map((c,i)=>`<tr><td>${c.name}</td><td>${c.input}</td><td>${c.expected}</td><td><button class="action" data-case="${i}">Load</button></td></tr>`).join("");
+document.querySelectorAll("[data-case]").forEach(b=>b.addEventListener("click",()=>{let c=cases[+b.dataset.case];document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===c.type));["stress","rosette","validation","theory"].forEach(s=>$(s).classList.toggle("hidden",s!==c.type));c.load()}));
+stressUpdate();rosetteUpdate();
+</script></body></html>
